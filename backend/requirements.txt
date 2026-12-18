@@ -3,5 +3,4 @@ uvicorn[standard]
 sqlalchemy
 email-validator
 python-multipart
-sentence-transformers
 scikit-learn

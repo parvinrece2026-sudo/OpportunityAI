@@ -1,19 +1,6 @@
 
-from sentence_transformers import SentenceTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-model = None
-
-
-def get_model():
-    global model
-
-    if model is None:
-        print("Loading OpportunityAI semantic model...")
-        model = SentenceTransformer(MODEL_NAME)
-
-    return model
 
 
 def calculate_similarity(student, opportunity):
@@ -32,16 +19,22 @@ def calculate_similarity(student, opportunity):
     if not student_text or not opportunity_text:
         return 0.0
 
-    ai_model = get_model()
+    vectorizer = TfidfVectorizer(
+        stop_words="english",
+        ngram_range=(1, 2)
+    )
 
-    embeddings = ai_model.encode([
-        student_text,
-        opportunity_text
-    ])
+    try:
+        vectors = vectorizer.fit_transform([
+            student_text,
+            opportunity_text
+        ])
+    except ValueError:
+        return 0.0
 
     similarity = cosine_similarity(
-        [embeddings[0]],
-        [embeddings[1]]
+        vectors[0:1],
+        vectors[1:2]
     )[0][0]
 
     return round(max(0.0, float(similarity)) * 100, 2)
@@ -57,7 +50,6 @@ def check_eligibility(student, opportunity):
             "reason": "Eligibility requirements are not provided."
         }
 
-    # Check only the education requirements we explicitly understand.
     if "b.tech" in requirement:
         if not education:
             return {
@@ -99,7 +91,7 @@ def generate_recommendation(student, opportunity):
         "eligibility": eligibility,
         "explanation": (
             "This opportunity was compared with the student's "
-            "skills, interests and education using semantic similarity. "
+            "skills, interests and education using TF-IDF text similarity. "
             "Eligibility is checked separately."
         )
     }
