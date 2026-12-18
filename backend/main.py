@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session
 from backend.database import Base, engine, get_db
 from backend import models, schemas
 from backend.matching import generate_recommendation
+from backend.seed_data import seed_opportunities
 Base.metadata.create_all(bind=engine)
+seed_opportunities()
 
 app = FastAPI(
     title="OpportunityAI",

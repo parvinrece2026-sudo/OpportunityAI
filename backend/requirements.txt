@@ -4,3 +4,4 @@ sqlalchemy
 email-validator
 python-multipart
 scikit-learn
+psycopg[binary]
